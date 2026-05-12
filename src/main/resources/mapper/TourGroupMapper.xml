@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tourism.mapper.TourGroupMapper">
+    <resultMap id="BaseResultMap" type="com.tourism.entity.TourGroup">
+        <id column="id" property="id"/>
+        <result column="group_code" property="groupCode"/>
+        <result column="route_name" property="routeName"/>
+        <result column="departure_date" property="departureDate"/>
+        <result column="cutoff_date" property="cutoffDate"/>
+        <result column="max_people" property="maxPeople"/>
+        <result column="enrolled_people" property="enrolledPeople"/>
+        <result column="price" property="price"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM tour_group ORDER BY departure_date DESC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM tour_group WHERE id = #{id}
+    </select>
+
+    <select id="findByGroupCode" resultMap="BaseResultMap">
+        SELECT * FROM tour_group WHERE group_code = #{groupCode}
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT * FROM tour_group WHERE status = #{status} ORDER BY departure_date
+    </select>
+
+    <select id="findAvailableGroups" resultMap="BaseResultMap">
+        SELECT * FROM tour_group
+        WHERE status = '招募中' AND cutoff_date >= CURDATE()
+        ORDER BY departure_date
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tour_group (group_code, route_name, departure_date, cutoff_date, max_people, enrolled_people, price, status, create_time)
+        VALUES (#{groupCode}, #{routeName}, #{departureDate}, #{cutoffDate}, #{maxPeople}, #{enrolledPeople}, #{price}, #{status}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE tour_group
+        SET group_code = #{groupCode},
+            route_name = #{routeName},
+            departure_date = #{departureDate},
+            cutoff_date = #{cutoffDate},
+            max_people = #{maxPeople},
+            enrolled_people = #{enrolledPeople},
+            price = #{price},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateEnrolledPeople">
+        UPDATE tour_group SET enrolled_people = enrolled_people + #{count} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tour_group WHERE id = #{id}
+    </delete>
+</mapper>

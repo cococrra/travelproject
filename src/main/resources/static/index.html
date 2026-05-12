@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武汉旅行社 - 旅游业务管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 220px;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #2c3e50;
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            border-radius: 0;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .sidebar .nav-link.active {
+            background: #667eea;
+            color: white;
+        }
+        .sidebar .nav-link i {
+            width: 24px;
+        }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            background: #f5f6fa;
+        }
+        .topbar {
+            background: white;
+            padding: 15px 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topbar h4 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .content-area {
+            padding: 25px;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #666;
+            font-size: 14px;
+        }
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .badge-recruiting { background: #d4edda; color: #155724; }
+        .badge-full { background: #fff3cd; color: #856404; }
+        .badge-departed { background: #cce5ff; color: #004085; }
+        .badge-finished { background: #e2e3e5; color: #383d41; }
+        .badge-paid { background: #d4edda; color: #155724; }
+        .badge-unpaid { background: #f8d7da; color: #721c24; }
+        .badge-balance { background: #fff3cd; color: #856404; }
+        .badge-cancelled { background: #e2e3e5; color: #383d41; }
+        .btn-action {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box input {
+            padding-left: 35px;
+        }
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+        .modal-lg {
+            max-width: 800px;
+        }
+        .form-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .form-section h6 {
+            margin-bottom: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .summary-card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .summary-card .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+        .summary-card .label {
+            color: #666;
+            font-size: 14px;
+        }
+        .bg-purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .bg-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; }
+        .bg-blue { background: linear-gradient(135deg, #0c63e4 0%, #367ee8 100%); color: white; }
+        .bg-orange { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        @media print {
+            .sidebar, .topbar, .btn, .no-print { display: none !important; }
+            .main-content { margin-left: 0 !important; }
+            .content-area { padding: 0 !important; }
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        .page-module { display: none; }
+        .page-module.active { display: block; }
+    </style>
+</head>
+<body>
+    <nav class="sidebar" id="sidebar">
+        <div class="p-4 text-center border-bottom border-secondary">
+            <h5 class="mb-0">武汉旅行社</h5>
+            <small class="text-muted">旅游业务管理系统</small>
+        </div>
+        <ul class="nav flex-column mt-3">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" data-page="dashboard">
+                    <i class="bi bi-speedometer2"></i> 工作台
+                </a>
+            </li>
+            <li class="nav-item" id="menu-tour-group">
+                <a class="nav-link" href="#" data-page="tour-group">
+                    <i class="bi bi-map"></i> 旅游团管理
+                </a>
+            </li>
+            <li class="nav-item" id="menu-application">
+                <a class="nav-link" href="#" data-page="application">
+                    <i class="bi bi-file-earmark-text"></i> 旅游申请
+                </a>
+            </li>
+            <li class="nav-item" id="menu-participant">
+                <a class="nav-link" href="#" data-page="participant">
+                    <i class="bi bi-people"></i> 参加者管理
+                </a>
+            </li>
+            <li class="nav-item" id="menu-payment">
+                <a class="nav-link" href="#" data-page="payment">
+                    <i class="bi bi-currency-dollar"></i> 收款管理
+                </a>
+            </li>
+            <li class="nav-item" id="menu-cancel">
+                <a class="nav-link" href="#" data-page="cancel">
+                    <i class="bi bi-x-circle"></i> 取消/变更
+                </a>
+            </li>
+            <li class="nav-item" id="menu-report">
+                <a class="nav-link" href="#" data-page="report">
+                    <i class="bi bi-graph-up"></i> 财务报表
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" id="btn-logout">
+                    <i class="bi bi-box-arrow-right"></i> 退出登录
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="topbar">
+            <h4 id="pageTitle">工作台</h4>
+            <div class="user-info">
+                <span id="currentUser">管理员</span>
+                <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div id="page-dashboard" class="page-module active">
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="number" id="stat-total">0</div>
+                                <div class="label">总申请数</div>
+                            </div>
+                            <div class="icon bg-purple"><i class="bi bi-folder"></i></div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="number" id="stat-normal">0</div>
+                                <div class="label">正常申请</div>
+                            </div>
+                            <div class="icon bg-green"><i class="bi bi-check-circle"></i></div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="number" id="stat-unpaid">0</div>
+                                <div class="label">待付订金</div>
+                            </div>
+                            <div class="icon bg-orange"><i class="bi bi-clock"></i></div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="number" id="stat-balance">0</div>
+                                <div class="label">待收余款</div>
+                            </div>
+                            <div class="icon bg-blue"><i class="bi bi-wallet2"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>最新申请</span>
+                        <a href="#" class="btn btn-sm btn-primary" onclick="showPage('application'); return false;">查看全部</a>
+                    </div>
+                    <div class="card-body">
+                        <table class="table" id="recentApplications">
+                            <thead>
+                                <tr>
+                                    <th>申请人</th>
+                                    <th>旅游团</th>
+                                    <th>路线</th>
+                                    <th>人数</th>
+                                    <th>金额</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-tour-group" class="page-module">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>旅游团列表</span>
+                        <div>
+                            <select id="filter-status" class="form-select form-select-sm d-inline-block w-auto me-2">
+                                <option value="">全部状态</option>
+                                <option value="招募中">招募中</option>
+                                <option value="已满">已满</option>
+                                <option value="已出发">已出发</option>
+                                <option value="已结束">已结束</option>
+                            </select>
+                            <button class="btn btn-sm btn-primary" onclick="showTourGroupModal()">
+                                <i class="bi bi-plus"></i> 新增旅游团
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover" id="tourGroupTable">
+                            <thead>
+                                <tr>
+                                    <th>团代码</th>
+                                    <th>路线名称</th>
+                                    <th>出发日期</th>
+                                    <th>截止日期</th>
+                                    <th>人数(已报/限额)</th>
+                                    <th>单价</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-application" class="page-module">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>旅游申请列表</span>
+                        <div>
+                            <select id="filter-payment-status" class="form-select form-select-sm d-inline-block w-auto me-2">
+                                <option value="">全部状态</option>
+                                <option value="未付订金">未付订金</option>
+                                <option value="订金已付">订金已付</option>
+                                <option value="余款已付">余款已付</option>
+                                <option value="已结清">已结清</option>
+                            </select>
+                            <button class="btn btn-sm btn-primary" onclick="showApplicationModal()">
+                                <i class="bi bi-plus"></i> 新建申请
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover" id="applicationTable">
+                            <thead>
+                                <tr>
+                                    <th>申请人</th>
+                                    <th>电话</th>
+                                    <th>旅游团</th>
+                                    <th>人数(大/小)</th>
+                                    <th>总金额</th>
+                                    <th>订金</th>
+                                    <th>余款</th>
+                                    <th>支付状态</th>
+                                    <th>申请状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-participant" class="page-module">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>参加者信息管理</span>
+                        <div>
+                            <select id="select-application" class="form-select form-select-sm d-inline-block w-auto">
+                                <option value="">请先选择申请</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="participantSection" style="display:none;">
+                            <div class="mb-3">
+                                <button class="btn btn-sm btn-success" onclick="showParticipantModal()">
+                                    <i class="bi bi-plus"></i> 添加参加者
+                                </button>
+                                <button class="btn btn-sm btn-info" onclick="showBatchParticipantModal()">
+                                    <i class="bi bi-list"></i> 批量添加
+                                </button>
+                            </div>
+                            <table class="table table-hover" id="participantTable">
+                                <thead>
+                                    <tr>
+                                        <th>姓名</th>
+                                        <th>性别</th>
+                                        <th>类型</th>
+                                        <th>生日</th>
+                                        <th>电话</th>
+                                        <th>邮箱</th>
+                                        <th>紧急联系人</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div id="participantEmpty" class="text-center text-muted py-5">
+                            <i class="bi bi-people" style="font-size: 3rem;"></i>
+                            <p class="mt-3">请先选择一个申请单</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-payment" class="page-module">
+                <div class="card">
+                    <div class="card-header">
+                        <span>收款管理</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>选择申请</label>
+                                    <select id="select-payment-application" class="form-select">
+                                        <option value="">请选择申请</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>支付方式</label>
+                                    <select id="payment-method" class="form-select">
+                                        <option value="现金">现金</option>
+                                        <option value="转账">转账</option>
+                                        <option value="刷卡">刷卡</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>金额</label>
+                                    <input type="number" id="payment-amount" class="form-control" step="0.01">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <button class="btn btn-success me-2" onclick="recordDeposit()">记录订金</button>
+                            <button class="btn btn-primary" onclick="recordBalance()">记录余款</button>
+                        </div>
+                        <hr>
+                        <h6>申请详情</h6>
+                        <div id="payment-application-detail" class="mb-4"></div>
+                        <h6>支付记录</h6>
+                        <table class="table" id="paymentRecordsTable">
+                            <thead>
+                                <tr>
+                                    <th>支付类型</th>
+                                    <th>金额</th>
+                                    <th>支付日期</th>
+                                    <th>支付方式</th>
+                                    <th>操作人</th>
+                                    <th>备注</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cancel" class="page-module">
+                <div class="card">
+                    <div class="card-header">
+                        <span>申请取消/变更</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <select id="select-cancel-application" class="form-select">
+                                    <option value="">请选择申请</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="cancelSection" style="display:none;">
+                            <div id="cancelApplicationInfo" class="mb-4"></div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header bg-warning text-dark">
+                                            <i class="bi bi-exclamation-triangle"></i> 部分取消
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <label>取消人数</label>
+                                                <input type="number" id="cancel-count" class="form-control" min="1">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>手续费</label>
+                                                <input type="number" id="cancel-fee" class="form-control" step="0.01" readonly>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>退款金额</label>
+                                                <input type="number" id="cancel-refund" class="form-control" step="0.01" readonly>
+                                            </div>
+                                            <button class="btn btn-warning" onclick="partialCancel()">确认部分取消</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header bg-danger text-white">
+                                            <i class="bi bi-x-circle"></i> 全部取消
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="fullCancelInfo" class="mb-3"></div>
+                                            <button class="btn btn-danger" onclick="fullCancel()">确认全部取消</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-report" class="page-module">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>财务报表</span>
+                        <div class="d-flex gap-2">
+                            <input type="date" id="report-start-date" class="form-control form-control-sm">
+                            <span>-</span>
+                            <input type="date" id="report-end-date" class="form-control form-control-sm">
+                            <button class="btn btn-sm btn-primary" onclick="loadReport()">查询</button>
+                            <button class="btn btn-sm btn-success" onclick="exportReport()">导出Excel</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="p-3 bg-primary text-white rounded">
+                                    <div class="small">总收入</div>
+                                    <div class="h4 mb-0" id="report-total">¥0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3 bg-success text-white rounded">
+                                    <div class="small">订金收入</div>
+                                    <div class="h4 mb-0" id="report-deposit">¥0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3 bg-info text-white rounded">
+                                    <div class="small">余款收入</div>
+                                    <div class="h4 mb-0" id="report-balance">¥0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3 bg-warning text-dark rounded">
+                                    <div class="small">记录数</div>
+                                    <div class="h4 mb-0" id="report-count">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <table class="table" id="reportTable">
+                            <thead>
+                                <tr>
+                                    <th>记录ID</th>
+                                    <th>申请ID</th>
+                                    <th>支付类型</th>
+                                    <th>金额</th>
+                                    <th>支付日期</th>
+                                    <th>支付方式</th>
+                                    <th>操作人</th>
+                                    <th>备注</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="tourGroupModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tourGroupModalTitle">新增旅游团</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="tourGroupForm">
+                        <input type="hidden" id="tourGroup-id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">团代码 *</label>
+                                    <input type="text" id="tourGroup-code" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">路线名称 *</label>
+                                    <input type="text" id="tourGroup-route" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">出发日期 *</label>
+                                    <input type="date" id="tourGroup-departure" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">截止日期 *</label>
+                                    <input type="date" id="tourGroup-cutoff" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">人数限额 *</label>
+                                    <input type="number" id="tourGroup-max" class="form-control" min="1" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">单价(元) *</label>
+                                    <input type="number" id="tourGroup-price" class="form-control" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">状态</label>
+                                    <select id="tourGroup-status" class="form-select">
+                                        <option value="招募中">招募中</option>
+                                        <option value="已满">已满</option>
+                                        <option value="已出发">已出发</option>
+                                        <option value="已结束">已结束</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTourGroup()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="applicationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">新建旅游申请</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="applicationForm">
+                        <input type="hidden" id="application-id">
+                        <div class="form-section">
+                            <h6>选择旅游团</h6>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <select id="application-group" class="form-select" onchange="calculateDeposit()">
+                                            <option value="">请选择旅游团</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-section">
+                            <h6>申请人信息</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">申请人姓名 *</label>
+                                        <input type="text" id="application-name" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">联系电话 *</label>
+                                        <input type="text" id="application-phone" class="form-control" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-section">
+                            <h6>参加人数</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">大人人数 *</label>
+                                        <input type="number" id="application-adult" class="form-control" min="0" value="1" onchange="calculateDeposit()">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">小孩人数</label>
+                                        <input type="number" id="application-child" class="form-control" min="0" value="0" onchange="calculateDeposit()">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-section">
+                            <h6>费用计算</h6>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">单价</label>
+                                        <input type="text" id="application-unit-price" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">总金额</label>
+                                        <input type="text" id="application-total" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">订金比例</label>
+                                        <input type="text" id="application-deposit-rate" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">订金金额</label>
+                                        <input type="text" id="application-deposit-amount" class="form-control" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info" id="deposit-info"></div>
+                        </div>
+                        <div class="form-section">
+                            <h6>订金支付</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">支付方式</label>
+                                        <select id="application-pay-method" class="form-select">
+                                            <option value="现金">现金</option>
+                                            <option value="转账">转账</option>
+                                            <option value="刷卡">刷卡</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">支付金额</label>
+                                        <input type="number" id="application-pay-amount" class="form-control" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveApplication()">提交申请</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="participantModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">添加参加者</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="participantForm">
+                        <input type="hidden" id="participant-id">
+                        <input type="hidden" id="participant-app-id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">姓名 *</label>
+                                    <input type="text" id="participant-name" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">性别</label>
+                                    <select id="participant-gender" class="form-select">
+                                        <option value="男">男</option>
+                                        <option value="女">女</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">类型</label>
+                                    <select id="participant-type" class="form-select">
+                                        <option value="大人">大人</option>
+                                        <option value="小孩">小孩</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">生日</label>
+                                    <input type="date" id="participant-birthday" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">电话</label>
+                                    <input type="text" id="participant-phone" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">邮箱</label>
+                                    <input type="email" id="participant-email" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">地址</label>
+                            <input type="text" id="participant-address" class="form-control">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">紧急联系人</label>
+                                    <input type="text" id="participant-emergency-contact" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">紧急联系人电话</label>
+                                    <input type="text" id="participant-emergency-phone" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveParticipant()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="batchParticipantModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">批量添加参加者</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">每行一个参加者信息，格式：姓名,性别(男/女),类型(大人/小孩),电话,邮箱</div>
+                    <textarea id="batch-participants" class="form-control" rows="10" placeholder="示例：
+张三,男,大人,13800138000,zhangsan@email.com
+李四,女,小孩,13800138001,lisi@email.com"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveBatchParticipants()">批量添加</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="documentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="documentModalTitle">文档打印</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="documentContent"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()">打印</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var currentEmployee = null;
+        var currentEmployeeId = null;
+        var tourGroupModal, applicationModal, participantModal, batchParticipantModal, documentModal;
+
+        $(document).ready(function() {
+            currentEmployee = JSON.parse(sessionStorage.getItem('employee') || 'null');
+            currentEmployeeId = sessionStorage.getItem('employeeId');
+
+            if (!currentEmployee) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            $('#currentUser').text(currentEmployee.name + ' (' + currentEmployee.role + ')');
+            initMenuByRole();
+
+            tourGroupModal = new bootstrap.Modal(document.getElementById('tourGroupModal'));
+            applicationModal = new bootstrap.Modal(document.getElementById('applicationModal'));
+            participantModal = new bootstrap.Modal(document.getElementById('participantModal'));
+            batchParticipantModal = new bootstrap.Modal(document.getElementById('batchParticipantModal'));
+            documentModal = new bootstrap.Modal(document.getElementById('documentModal'));
+
+            $('.nav-link[data-page]').on('click', function() {
+                var page = $(this).data('page');
+                showPage(page);
+            });
+
+            $('#btn-logout').on('click', function() {
+                sessionStorage.clear();
+                window.location.href = 'login.html';
+            });
+
+            $('#filter-status').on('change', loadTourGroups);
+            $('#filter-payment-status').on('change', loadApplications);
+            $('#select-application').on('change', loadParticipantsForApplication);
+            $('#select-payment-application').on('change', loadPaymentDetail);
+            $('#select-cancel-application').on('change', loadCancelDetail);
+            $('#cancel-count').on('change', calculateCancelFee);
+
+            loadDashboard();
+            loadTourGroups();
+
+            var today = new Date();
+            var tenDaysAgo = new Date(today);
+            tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
+            $('#report-start-date').val(formatDate(tenDaysAgo));
+            $('#report-end-date').val(formatDate(today));
+        });
+
+        function initMenuByRole() {
+            var role = currentEmployee.role;
+            if (role !== '管理员' && role !== '接待') {
+                $('#menu-tour-group').hide();
+                $('#menu-application').hide();
+            }
+            if (role !== '管理员' && role !== '催款') {
+                $('#menu-participant').hide();
+                $('#menu-cancel').hide();
+            }
+            if (role !== '管理员' && role !== '财务') {
+                $('#menu-report').hide();
+            }
+        }
+
+        function showPage(page) {
+            $('.page-module').removeClass('active');
+            $('#page-' + page).addClass('active');
+            $('.sidebar .nav-link').removeClass('active');
+            $('.sidebar .nav-link[data-page="' + page + '"]').addClass('active');
+
+            var titles = {
+                dashboard: '工作台',
+                'tour-group': '旅游团管理',
+                application: '旅游申请',
+                participant: '参加者管理',
+                payment: '收款管理',
+                cancel: '取消/变更',
+                report: '财务报表'
+            };
+            $('#pageTitle').text(titles[page] || '工作台');
+
+            if (page === 'dashboard') loadDashboard();
+            if (page === 'tour-group') loadTourGroups();
+            if (page === 'application') loadApplications();
+            if (page === 'payment') loadApplicationsForPayment();
+            if (page === 'cancel') loadApplicationsForCancel();
+            if (page === 'report') loadReport();
+        }
+
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function showToast(message, type) {
+            var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            var toast = $('<div class="alert ' + alertClass + ' alert-dismissible fade show position-fixed" style="top:20px;right:20px;z-index:9999;" role="alert">' + message + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            $('body').append(toast);
+            setTimeout(function() { toast.alert('close'); }, 3000);
+        }
+
+        function loadDashboard() {
+            $.get('/api/reports/summary', function(result) {
+                if (result.success) {
+                    $('#stat-total').text(result.totalApplications);
+                    $('#stat-normal').text(result.normalCount);
+                    $('#stat-unpaid').text(result.unpaidDepositCount);
+                    $('#stat-balance').text('¥' + result.totalBalance.toFixed(2));
+                }
+            });
+
+            $.get('/api/applications', function(applications) {
+                var tbody = $('#recentApplications tbody');
+                tbody.empty();
+                applications.slice(0, 5).forEach(function(app) {
+                    var statusClass = app.paymentStatus === '已结清' ? 'badge-success' : app.paymentStatus === '未付订金' ? 'badge-danger' : 'badge-warning';
+                    tbody.append('<tr>' +
+                        '<td>' + app.applicantName + '</td>' +
+                        '<td>' + (app.tourGroup ? app.tourGroup.groupCode : '') + '</td>' +
+                        '<td>' + (app.tourGroup ? app.tourGroup.routeName : '') + '</td>' +
+                        '<td>' + app.adultCount + '/' + app.childCount + '</td>' +
+                        '<td>¥' + app.totalAmount + '</td>' +
+                        '<td><span class="badge ' + statusClass + '">' + app.paymentStatus + '</span></td>' +
+                        '</tr>');
+                });
+            });
+        }
+
+        function loadTourGroups() {
+            var status = $('#filter-status').val();
+            var url = status ? '/api/tour-groups/status/' + status : '/api/tour-groups';
+            $.get(url, function(groups) {
+                var tbody = $('#tourGroupTable tbody');
+                tbody.empty();
+                groups.forEach(function(g) {
+                    var statusClass = g.status === '招募中' ? 'badge-recruiting' : g.status === '已满' ? 'badge-full' : g.status === '已出发' ? 'badge-departed' : 'badge-finished';
+                    tbody.append('<tr>' +
+                        '<td>' + g.groupCode + '</td>' +
+                        '<td>' + g.routeName + '</td>' +
+                        '<td>' + formatDate(new Date(g.departureDate)) + '</td>' +
+                        '<td>' + formatDate(new Date(g.cutoffDate)) + '</td>' +
+                        '<td>' + g.enrolledPeople + '/' + g.maxPeople + '</td>' +
+                        '<td>¥' + g.price + '</td>' +
+                        '<td><span class="badge badge-status ' + statusClass + '">' + g.status + '</span></td>' +
+                        '<td><button class="btn btn-sm btn-primary btn-action" onclick="editTourGroup(' + g.id + ')">编辑</button></td>' +
+                        '</tr>');
+                });
+            });
+        }
+
+        function showTourGroupModal(id) {
+            $('#tourGroupForm')[0].reset();
+            $('#tourGroup-id').val('');
+            $('#tourGroupModalTitle').text('新增旅游团');
+            if (id) {
+                $.get('/api/tour-groups/' + id, function(g) {
+                    $('#tourGroup-id').val(g.id);
+                    $('#tourGroup-code').val(g.groupCode);
+                    $('#tourGroup-route').val(g.routeName);
+                    $('#tourGroup-departure').val(formatDate(new Date(g.departureDate)));
+                    $('#tourGroup-cutoff').val(formatDate(new Date(g.cutoffDate)));
+                    $('#tourGroup-max').val(g.maxPeople);
+                    $('#tourGroup-price').val(g.price);
+                    $('#tourGroup-status').val(g.status);
+                    $('#tourGroupModalTitle').text('编辑旅游团');
+                    tourGroupModal.show();
+                });
+            } else {
+                tourGroupModal.show();
+            }
+        }
+
+        function editTourGroup(id) {
+            showTourGroupModal(id);
+        }
+
+        function saveTourGroup() {
+            var id = $('#tourGroup-id').val();
+            var data = {
+                groupCode: $('#tourGroup-code').val(),
+                routeName: $('#tourGroup-route').val(),
+                departureDate: $('#tourGroup-departure').val(),
+                cutoffDate: $('#tourGroup-cutoff').val(),
+                maxPeople: parseInt($('#tourGroup-max').val()),
+                price: parseFloat($('#tourGroup-price').val()),
+                status: $('#tourGroup-status').val()
+            };
+
+            var url, method;
+            if (id) {
+                url = '/api/tour-groups/' + id;
+                method = 'PUT';
+                data.id = parseInt(id);
+            } else {
+                url = '/api/tour-groups';
+                method = 'POST';
+            }
+
+            $.ajax({
+                url: url,
+                type: method,
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(result) {
+                    if (result.success) {
+                        showToast('保存成功', 'success');
+                        tourGroupModal.hide();
+                        loadTourGroups();
+                    } else {
+                        showToast(result.message, 'error');
+                    }
+                }
+            });
+        }
+
+        function loadApplications() {
+            var status = $('#filter-payment-status').val();
+            $.get('/api/applications', function(applications) {
+                if (status) {
+                    applications = applications.filter(function(a) { return a.paymentStatus === status; });
+                }
+                var tbody = $('#applicationTable tbody');
+                tbody.empty();
+                applications.forEach(function(app) {
+                    var payStatusClass = app.paymentStatus === '已结清' ? 'badge-paid' : app.paymentStatus === '未付订金' ? 'badge-unpaid' : 'badge-balance';
+                    var appStatusClass = app.applicationStatus === '正常' ? '' : app.applicationStatus === '部分取消' ? 'badge-warning' : 'badge-cancelled';
+                    tbody.append('<tr>' +
+                        '<td>' + app.applicantName + '</td>' +
+                        '<td>' + app.applicantPhone + '</td>' +
+                        '<td>' + (app.tourGroup ? app.tourGroup.routeName : '') + '</td>' +
+                        '<td>' + app.adultCount + '/' + app.childCount + '</td>' +
+                        '<td>¥' + app.totalAmount + '</td>' +
+                        '<td>¥' + app.depositAmount + '</td>' +
+                        '<td>¥' + app.balanceAmount + '</td>' +
+                        '<td><span class="badge ' + payStatusClass + '">' + app.paymentStatus + '</span></td>' +
+                        '<td><span class="badge ' + appStatusClass + '">' + app.applicationStatus + '</span></td>' +
+                        '<td><button class="btn btn-sm btn-info btn-action me-1" onclick="printConfirmation(' + app.id + ')">确认书</button>' +
+                        '<button class="btn btn-sm btn-secondary btn-action" onclick="printReceipt(' + app.id + ')">收据</button></td>' +
+                        '</tr>');
+                });
+            });
+        }
+
+        function loadApplicationsForPayment() {
+            $.get('/api/applications', function(applications) {
+                var options = '<option value="">请选择申请</option>';
+                applications.forEach(function(app) {
+                    if (app.applicationStatus === '正常') {
+                        options += '<option value="' + app.id + '">' + app.applicantName + ' - ' + (app.tourGroup ? app.tourGroup.routeName : '') + '</option>';
+                    }
+                });
+                $('#select-payment-application').html(options);
+            });
+        }
+
+        function loadPaymentDetail() {
+            var appId = $('#select-payment-application').val();
+            if (!appId) {
+                $('#payment-application-detail').empty();
+                $('#paymentRecordsTable tbody').empty();
+                return;
+            }
+
+            $.get('/api/applications/' + appId, function(app) {
+                $('#payment-application-detail').html('<div class="row"><div class="col-md-3"><strong>申请人:</strong> ' + app.applicantName + '</div>' +
+                    '<div class="col-md-3"><strong>总金额:</strong> ¥' + app.totalAmount + '</div>' +
+                    '<div class="col-md-3"><strong>已付:</strong> ¥' + (app.totalAmount - app.balanceAmount) + '</div>' +
+                    '<div class="col-md-3"><strong>余款:</strong> ¥' + app.balanceAmount + '</div></div>');
+                $('#payment-amount').val(app.balanceAmount);
+            });
+
+            $.get('/api/payments/application/' + appId, function(records) {
+                var tbody = $('#paymentRecordsTable tbody');
+                tbody.empty();
+                records.forEach(function(r) {
+                    tbody.append('<tr><td>' + r.paymentType + '</td><td>¥' + r.amount + '</td><td>' + formatDate(new Date(r.paymentDate)) + '</td><td>' + r.paymentMethod + '</td><td>' + (r.operatorName || '') + '</td><td>' + (r.remark || '') + '</td></tr>');
+                });
+            });
+        }
+
+        function recordDeposit() {
+            var appId = $('#select-payment-application').val();
+            var amount = parseFloat($('#payment-amount').val());
+            var method = $('#payment-method').val();
+
+            if (!appId || !amount) {
+                showToast('请填写完整信息', 'error');
+                return;
+            }
+
+            $.post('/api/payments/deposit/' + appId, {
+                amount: amount,
+                paymentMethod: method,
+                operatorId: currentEmployeeId
+            }, function(result) {
+                if (result.success) {
+                    showToast('订金记录成功', 'success');
+                    loadPaymentDetail();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            });
+        }
+
+        function recordBalance() {
+            var appId = $('#select-payment-application').val();
+            var amount = parseFloat($('#payment-amount').val());
+            var method = $('#payment-method').val();
+
+            if (!appId || !amount) {
+                showToast('请填写完整信息', 'error');
+                return;
+            }
+
+            $.post('/api/payments/balance/' + appId, {
+                amount: amount,
+                paymentMethod: method,
+                operatorId: currentEmployeeId
+            }, function(result) {
+                if (result.success) {
+                    showToast('余款记录成功', 'success');
+                    loadPaymentDetail();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            });
+        }
+
+        function showApplicationModal() {
+            $('#applicationForm')[0].reset();
+            $('#application-id').val('');
+            $('#deposit-info').empty();
+
+            $.get('/api/tour-groups/available', function(groups) {
+                var options = '<option value="">请选择旅游团</option>';
+                groups.forEach(function(g) {
+                    options += '<option value="' + g.id + '" data-price="' + g.price + '" data-departure="' + formatDate(new Date(g.departureDate)) + '">' + g.groupCode + ' - ' + g.routeName + ' (' + g.enrolledPeople + '/' + g.maxPeople + ')</option>';
+                });
+                $('#application-group').html(options);
+            });
+
+            applicationModal.show();
+        }
+
+        function calculateDeposit() {
+            var groupId = $('#application-group').val();
+            var adultCount = parseInt($('#application-adult').val()) || 0;
+            var childCount = parseInt($('#application-child').val()) || 0;
+
+            if (!groupId || adultCount <= 0) {
+                $('#application-unit-price').val('');
+                $('#application-total').val('');
+                $('#application-deposit-rate').val('');
+                $('#application-deposit-amount').val('');
+                $('#deposit-info').empty();
+                return;
+            }
+
+            var option = $('#application-group option:selected');
+            var price = parseFloat(option.data('price'));
+
+            $.get('/api/applications/calculate-deposit', {
+                groupId: groupId,
+                adultCount: adultCount,
+                childCount: childCount
+            }, function(result) {
+                if (result.success) {
+                    $('#application-unit-price').val('¥' + price);
+                    $('#application-total').val('¥' + result.totalAmount);
+                    $('#application-deposit-rate').val(result.depositRate);
+                    $('#application-deposit-amount').val('¥' + result.depositAmount);
+                    $('#application-pay-amount').val(result.depositAmount);
+                    $('#deposit-info').text(result.depositInfo).addClass('alert-info').removeClass('d-none');
+                }
+            });
+        }
+
+        function saveApplication() {
+            var groupId = $('#application-group').val();
+            var name = $('#application-name').val();
+            var phone = $('#application-phone').val();
+            var adultCount = parseInt($('#application-adult').val()) || 0;
+            var childCount = parseInt($('#application-child').val()) || 0;
+
+            if (!groupId || !name || !phone || adultCount <= 0) {
+                showToast('请填写完整信息', 'error');
+                return;
+            }
+
+            var data = {
+                groupId: parseInt(groupId),
+                employeeId: currentEmployeeId,
+                applicantName: name,
+                applicantPhone: phone,
+                adultCount: adultCount,
+                childCount: childCount
+            };
+
+            $.post('/api/applications', data, function(result) {
+                if (result.success) {
+                    var appId = result.application.id;
+
+                    if ($('#application-pay-amount').val()) {
+                        $.post('/api/payments/deposit/' + appId, {
+                            amount: parseFloat($('#application-pay-amount').val()),
+                            paymentMethod: $('#application-pay-method').val(),
+                            operatorId: currentEmployeeId
+                        }, function() {
+                            showToast('申请提交成功', 'success');
+                            applicationModal.hide();
+                            loadApplications();
+                        });
+                    } else {
+                        showToast('申请提交成功', 'success');
+                        applicationModal.hide();
+                        loadApplications();
+                    }
+                } else {
+                    showToast(result.message, 'error');
+                }
+            });
+        }
+
+        function loadApplicationsForParticipant() {
+            $.get('/api/applications', function(applications) {
+                var options = '<option value="">请先选择申请</option>';
+                applications.forEach(function(app) {
+                    options += '<option value="' + app.id + '">' + app.applicantName + ' - ' + (app.tourGroup ? app.tourGroup.routeName : '') + '</option>';
+                });
+                $('#select-application').html(options);
+            });
+        }
+
+        function loadParticipantsForApplication() {
+            var appId = $('#select-application').val();
+            if (!appId) {
+                $('#participantSection').hide();
+                $('#participantEmpty').show();
+                return;
+            }
+
+            $('#participantSection').show();
+            $('#participantEmpty').hide();
+
+            $.get('/api/participants/application/' + appId, function(participants) {
+                var tbody = $('#participantTable tbody');
+                tbody.empty();
+                participants.forEach(function(p) {
+                    tbody.append('<tr>' +
+                        '<td>' + p.name + '</td>' +
+                        '<td>' + (p.gender || '') + '</td>' +
+                        '<td>' + p.participantType + '</td>' +
+                        '<td>' + (p.birthday ? formatDate(new Date(p.birthday)) : '') + '</td>' +
+                        '<td>' + (p.phone || '') + '</td>' +
+                        '<td>' + (p.email || '') + '</td>' +
+                        '<td>' + (p.emergencyContact || '') + '</td>' +
+                        '<td><button class="btn btn-sm btn-primary btn-action me-1" onclick="editParticipant(' + p.id + ')">编辑</button>' +
+                        '<button class="btn btn-sm btn-danger btn-action" onclick="deleteParticipant(' + p.id + ')">删除</button></td>' +
+                        '</tr>');
+                });
+            });
+        }
+
+        $('#select-application').on('change', loadParticipantsForApplication);
+
+        function showParticipantModal(id) {
+            $('#participantForm')[0].reset();
+            $('#participant-id').val('');
+            var appId = $('#select-application').val();
+            $('#participant-app-id').val(appId);
+
+            if (id) {
+                $.get('/api/participants/' + id, function(p) {
+                    $('#participant-id').val(p.id);
+                    $('#participant-name').val(p.name);
+                    $('#participant-gender').val(p.gender || '男');
+                    $('#participant-type').val(p.participantType);
+                    $('#participant-birthday').val(p.birthday ? formatDate(new Date(p.birthday)) : '');
+                    $('#participant-phone').val(p.phone);
+                    $('#participant-email').val(p.email);
+                    $('#participant-address').val(p.address);
+                    $('#participant-emergency-contact').val(p.emergencyContact);
+                    $('#participant-emergency-phone').val(p.emergencyPhone);
+                    participantModal.show();
+                });
+            } else {
+                participantModal.show();
+            }
+        }
+
+        function editParticipant(id) {
+            showParticipantModal(id);
+        }
+
+        function saveParticipant() {
+            var id = $('#participant-id').val();
+            var data = {
+                applicationId: parseInt($('#participant-app-id').val()),
+                name: $('#participant-name').val(),
+                gender: $('#participant-gender').val(),
+                participantType: $('#participant-type').val(),
+                birthday: $('#participant-birthday').val(),
+                phone: $('#participant-phone').val(),
+                email: $('#participant-email').val(),
+                address: $('#participant-address').val(),
+                emergencyContact: $('#participant-emergency-contact').val(),
+                emergencyPhone: $('#participant-emergency-phone').val()
+            };
+
+            var url, method;
+            if (id) {
+                url = '/api/participants/' + id;
+                method = 'PUT';
+                data.id = parseInt(id);
+            } else {
+                url = '/api/participants/application/' + data.applicationId;
+                method = 'POST';
+            }
+
+            $.ajax({
+                url: url,
+                type: method,
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(result) {
+                    if (result.success) {
+                        showToast('保存成功', 'success');
+                        participantModal.hide();
+                        loadParticipantsForApplication();
+                    } else {
+                        showToast(result.message, 'error');
+                    }
+                }
+            });
+        }
+
+        function deleteParticipant(id) {
+            if (!confirm('确定要删除该参加者吗?')) return;
+            $.ajax({
+                url: '/api/participants/' + id,
+                type: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        showToast('删除成功', 'success');
+                        loadParticipantsForApplication();
+                    } else {
+                        showToast(result.message, 'error');
+                    }
+                }
+            });
+        }
+
+        function showBatchParticipantModal() {
+            var appId = $('#select-application').val();
+            if (!appId) {
+                showToast('请先选择申请', 'error');
+                return;
+            }
+            $('#batch-participants').val('');
+            batchParticipantModal.show();
+        }
+
+        function saveBatchParticipants() {
+            var appId = $('#select-application').val();
+            var text = $('#batch-participants').val();
+            var lines = text.trim().split('\n');
+            var participants = [];
+
+            lines.forEach(function(line) {
+                if (!line.trim()) return;
+                var parts = line.split(',');
+                if (parts.length >= 2) {
+                    participants.push({
+                        applicationId: parseInt(appId),
+                        name: parts[0].trim(),
+                        gender: parts[1].trim() || '男',
+                        participantType: parts[2] ? parts[2].trim() : '大人',
+                        phone: parts[3] ? parts[3].trim() : '',
+                        email: parts[4] ? parts[4].trim() : ''
+                    });
+                }
+            });
+
+            if (participants.length === 0) {
+                showToast('请输入有效的参加者信息', 'error');
+                return;
+            }
+
+            $.ajax({
+                url: '/api/participants/application/' + appId + '/batch',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(participants),
+                success: function(result) {
+                    if (result.success) {
+                        showToast('批量添加成功', 'success');
+                        batchParticipantModal.hide();
+                        loadParticipantsForApplication();
+                    } else {
+                        showToast(result.message, 'error');
+                    }
+                }
+            });
+        }
+
+        function loadApplicationsForCancel() {
+            $.get('/api/applications', function(applications) {
+                var options = '<option value="">请选择申请</option>';
+                applications.forEach(function(app) {
+                    if (app.applicationStatus === '正常') {
+                        options += '<option value="' + app.id + '">' + app.applicantName + ' - ' + (app.tourGroup ? app.tourGroup.routeName : '') + ' (' + app.paymentStatus + ')</option>';
+                    }
+                });
+                $('#select-cancel-application').html(options);
+            });
+        }
+
+        function loadCancelDetail() {
+            var appId = $('#select-cancel-application').val();
+            if (!appId) {
+                $('#cancelSection').hide();
+                return;
+            }
+
+            $('#cancelSection').show();
+
+            $.get('/api/applications/' + appId, function(app) {
+                var totalPaid = app.totalAmount - app.balanceAmount;
+                $('#cancelApplicationInfo').html('<div class="row"><div class="col-md-3"><strong>申请人:</strong> ' + app.applicantName + '</div>' +
+                    '<div class="col-md-3"><strong>人数:</strong> ' + (app.adultCount + app.childCount) + '</div>' +
+                    '<div class="col-md-3"><strong>已付:</strong> ¥' + totalPaid + '</div>' +
+                    '<div class="col-md-3"><strong>总金额:</strong> ¥' + app.totalAmount + '</div></div>');
+
+                $('#cancel-count').val('').attr('max', app.adultCount + app.childCount - 1);
+                $('#cancel-fee').val('');
+                $('#cancel-refund').val('');
+            });
+
+            $.get('/api/cancels/calculate?applicationId=' + appId + '&cancelCount=1', function(result) {
+                if (result.success) {
+                    $('#fullCancelInfo').html('<p>取消手续费比例: ' + result.cancelRate + '</p><p>' + result.cancelInfo + '</p>');
+                }
+            });
+        }
+
+        function calculateCancelFee() {
+            var appId = $('#select-cancel-application').val();
+            var cancelCount = parseInt($('#cancel-count').val()) || 0;
+
+            if (!appId || cancelCount <= 0) return;
+
+            $.get('/api/cancels/calculate', {
+                applicationId: appId,
+                cancelCount: cancelCount
+            }, function(result) {
+                if (result.success) {
+                    $('#cancel-fee').val(result.serviceFee);
+                    $('#cancel-refund').val(result.refundAmount);
+                }
+            });
+        }
+
+        function partialCancel() {
+            var appId = $('#select-cancel-application').val();
+            var cancelCount = parseInt($('#cancel-count').val()) || 0;
+            var serviceFee = parseFloat($('#cancel-fee').val()) || 0;
+            var refundAmount = parseFloat($('#cancel-refund').val()) || 0;
+
+            if (!appId || cancelCount <= 0) {
+                showToast('请填写取消人数', 'error');
+                return;
+            }
+
+            $.post('/api/cancels/partial/' + appId, {
+                cancelCount: cancelCount,
+                serviceFee: serviceFee,
+                refundAmount: refundAmount,
+                operatorId: currentEmployeeId
+            }, function(result) {
+                if (result.success) {
+                    showToast('部分取消成功', 'success');
+                    loadApplicationsForCancel();
+                    loadCancelDetail();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            });
+        }
+
+        function fullCancel() {
+            var appId = $('#select-cancel-application').val();
+            if (!appId) {
+                showToast('请选择申请', 'error');
+                return;
+            }
+
+            if (!confirm('确定要全部取消该申请吗？')) return;
+
+            $.post('/api/cancels/full/' + appId, {
+                operatorId: currentEmployeeId
+            }, function(result) {
+                if (result.success) {
+                    showToast('全部取消成功', 'success');
+                    loadApplicationsForCancel();
+                    loadCancelDetail();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            });
+        }
+
+        function loadReport() {
+            var startDate = $('#report-start-date').val();
+            var endDate = $('#report-end-date').val();
+
+            $.get('/api/reports/date-range', {
+                startDate: startDate,
+                endDate: endDate
+            }, function(result) {
+                if (result.success) {
+                    $('#report-total').text('¥' + result.totalAmount.toFixed(2));
+                    $('#report-deposit').text('¥' + result.totalDeposit.toFixed(2));
+                    $('#report-balance').text('¥' + result.totalBalance.toFixed(2));
+                    $('#report-count').text(result.count);
+
+                    var tbody = $('#reportTable tbody');
+                    tbody.empty();
+                    result.payments.forEach(function(p) {
+                        tbody.append('<tr>' +
+                            '<td>' + p.id + '</td>' +
+                            '<td>' + p.applicationId + '</td>' +
+                            '<td>' + p.paymentType + '</td>' +
+                            '<td>¥' + p.amount + '</td>' +
+                            '<td>' + formatDate(new Date(p.paymentDate)) + '</td>' +
+                            '<td>' + p.paymentMethod + '</td>' +
+                            '<td>' + (p.operatorName || '') + '</td>' +
+                            '<td>' + (p.remark || '') + '</td>' +
+                            '</tr>');
+                    });
+                }
+            });
+        }
+
+        function exportReport() {
+            var startDate = $('#report-start-date').val();
+            var endDate = $('#report-end-date').val();
+            window.open('/api/reports/export?startDate=' + startDate + '&endDate=' + endDate);
+        }
+
+        function printConfirmation(appId) {
+            window.open('/api/documents/confirmation/' + appId + '/print');
+        }
+
+        function printReceipt(appId) {
+            window.open('/api/documents/receipt/' + appId + '/print');
+        }
+
+        function printBalanceNotice(appId) {
+            window.open('/api/documents/balance-notice/' + appId + '/print');
+        }
+
+        $(document).ready(function() {
+            loadApplicationsForParticipant();
+            loadApplicationsForPayment();
+            loadApplicationsForCancel();
+        });
+    </script>
+</body>
+</html>

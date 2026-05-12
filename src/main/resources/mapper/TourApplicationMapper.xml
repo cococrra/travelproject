@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tourism.mapper.TourApplicationMapper">
+    <resultMap id="BaseResultMap" type="com.tourism.entity.TourApplication">
+        <id column="id" property="id"/>
+        <result column="group_id" property="groupId"/>
+        <result column="employee_id" property="employeeId"/>
+        <result column="applicant_name" property="applicantName"/>
+        <result column="applicant_phone" property="applicantPhone"/>
+        <result column="apply_date" property="applyDate"/>
+        <result column="deposit_amount" property="depositAmount"/>
+        <result column="balance_amount" property="balanceAmount"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="adult_count" property="adultCount"/>
+        <result column="child_count" property="childCount"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="application_status" property="applicationStatus"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <resultMap id="DetailResultMap" type="com.tourism.entity.TourApplication" extends="BaseResultMap">
+        <association property="tourGroup" javaType="com.tourism.entity.TourGroup">
+            <id column="tg_id" property="id"/>
+            <result column="tg_group_code" property="groupCode"/>
+            <result column="tg_route_name" property="routeName"/>
+            <result column="tg_departure_date" property="departureDate"/>
+            <result column="tg_price" property="price"/>
+        </association>
+        <association property="employee" javaType="com.tourism.entity.Employee">
+            <id column="emp_id" property="id"/>
+            <result column="emp_name" property="name"/>
+        </association>
+    </resultMap>
+
+    <select id="findAll" resultMap="DetailResultMap">
+        SELECT a.*,
+               tg.id as tg_id, tg.group_code as tg_group_code, tg.route_name as tg_route_name,
+               tg.departure_date as tg_departure_date, tg.price as tg_price,
+               e.id as emp_id, e.name as emp_name
+        FROM tour_application a
+        LEFT JOIN tour_group tg ON a.group_id = tg.id
+        LEFT JOIN employee e ON a.employee_id = e.id
+        ORDER BY a.apply_date DESC
+    </select>
+
+    <select id="findById" resultMap="DetailResultMap">
+        SELECT a.*,
+               tg.id as tg_id, tg.group_code as tg_group_code, tg.route_name as tg_route_name,
+               tg.departure_date as tg_departure_date, tg.price as tg_price,
+               e.id as emp_id, e.name as emp_name
+        FROM tour_application a
+        LEFT JOIN tour_group tg ON a.group_id = tg.id
+        LEFT JOIN employee e ON a.employee_id = e.id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="findByGroupId" resultMap="BaseResultMap">
+        SELECT * FROM tour_application WHERE group_id = #{groupId}
+    </select>
+
+    <select id="findByEmployeeId" resultMap="BaseResultMap">
+        SELECT * FROM tour_application WHERE employee_id = #{employeeId}
+    </select>
+
+    <select id="findByPaymentStatus" resultMap="BaseResultMap">
+        SELECT * FROM tour_application WHERE payment_status = #{paymentStatus}
+    </select>
+
+    <select id="findByApplicationStatus" resultMap="BaseResultMap">
+        SELECT * FROM tour_application WHERE application_status = #{applicationStatus}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tour_application (group_id, employee_id, applicant_name, applicant_phone, apply_date,
+                                      deposit_amount, balance_amount, total_amount, adult_count, child_count,
+                                      payment_status, application_status, create_time)
+        VALUES (#{groupId}, #{employeeId}, #{applicantName}, #{applicantPhone}, #{applyDate},
+                #{depositAmount}, #{balanceAmount}, #{totalAmount}, #{adultCount}, #{childCount},
+                #{paymentStatus}, #{applicationStatus}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE tour_application
+        SET applicant_name = #{applicantName},
+            applicant_phone = #{applicantPhone},
+            deposit_amount = #{depositAmount},
+            balance_amount = #{balanceAmount},
+            total_amount = #{totalAmount},
+            adult_count = #{adultCount},
+            child_count = #{childCount},
+            payment_status = #{paymentStatus},
+            application_status = #{applicationStatus}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePaymentStatus">
+        UPDATE tour_application SET payment_status = #{paymentStatus} WHERE id = #{id}
+    </update>
+
+    <update id="updateApplicationStatus">
+        UPDATE tour_application SET application_status = #{applicationStatus} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tour_application WHERE id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tourism.mapper.PaymentRecordMapper">
+    <resultMap id="BaseResultMap" type="com.tourism.entity.PaymentRecord">
+        <id column="id" property="id"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="payment_type" property="paymentType"/>
+        <result column="amount" property="amount"/>
+        <result column="payment_date" property="paymentDate"/>
+        <result column="payment_method" property="paymentMethod"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <resultMap id="DetailResultMap" type="com.tourism.entity.PaymentRecord" extends="BaseResultMap">
+        <association property="operatorName" column="operator_id" javaType="String"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="DetailResultMap">
+        SELECT p.*, e.name as operator_name
+        FROM payment_record p
+        LEFT JOIN employee e ON p.operator_id = e.id
+        ORDER BY p.payment_date DESC
+    </select>
+
+    <select id="findByApplicationId" resultMap="DetailResultMap">
+        SELECT p.*, e.name as operator_name
+        FROM payment_record p
+        LEFT JOIN employee e ON p.operator_id = e.id
+        WHERE p.application_id = #{applicationId}
+        ORDER BY p.payment_date DESC
+    </select>
+
+    <select id="findByPaymentDate" resultMap="DetailResultMap">
+        SELECT p.*, e.name as operator_name
+        FROM payment_record p
+        LEFT JOIN employee e ON p.operator_id = e.id
+        WHERE p.payment_date = #{paymentDate}
+        ORDER BY p.create_time DESC
+    </select>
+
+    <select id="findByDateRange" resultMap="DetailResultMap">
+        SELECT p.*, e.name as operator_name
+        FROM payment_record p
+        LEFT JOIN employee e ON p.operator_id = e.id
+        WHERE p.payment_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY p.payment_date DESC
+    </select>
+
+    <select id="findById" resultMap="DetailResultMap">
+        SELECT p.*, e.name as operator_name
+        FROM payment_record p
+        LEFT JOIN employee e ON p.operator_id = e.id
+        WHERE p.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO payment_record (application_id, payment_type, amount, payment_date, payment_method, operator_id, remark, create_time)
+        VALUES (#{applicationId}, #{paymentType}, #{amount}, #{paymentDate}, #{paymentMethod}, #{operatorId}, #{remark}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE payment_record
+        SET payment_type = #{paymentType},
+            amount = #{amount},
+            payment_date = #{paymentDate},
+            payment_method = #{paymentMethod},
+            operator_id = #{operatorId},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM payment_record WHERE id = #{id}
+    </delete>
+</mapper>

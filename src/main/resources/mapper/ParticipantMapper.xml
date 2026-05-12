@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tourism.mapper.ParticipantMapper">
+    <resultMap id="BaseResultMap" type="com.tourism.entity.Participant">
+        <id column="id" property="id"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="birthday" property="birthday"/>
+        <result column="phone" property="phone"/>
+        <result column="address" property="address"/>
+        <result column="email" property="email"/>
+        <result column="emergency_contact" property="emergencyContact"/>
+        <result column="emergency_phone" property="emergencyPhone"/>
+        <result column="participant_type" property="participantType"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findByApplicationId" resultMap="BaseResultMap">
+        SELECT * FROM participant WHERE application_id = #{applicationId}
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM participant WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO participant (application_id, name, gender, birthday, phone, address, email,
+                                 emergency_contact, emergency_phone, participant_type, create_time)
+        VALUES (#{applicationId}, #{name}, #{gender}, #{birthday}, #{phone}, #{address}, #{email},
+                #{emergencyContact}, #{emergencyPhone}, #{participantType}, NOW())
+    </insert>
+
+    <insert id="insertBatch">
+        INSERT INTO participant (application_id, name, gender, birthday, phone, address, email,
+                                 emergency_contact, emergency_phone, participant_type, create_time)
+        VALUES
+        <foreach collection="participants" item="p" separator=",">
+            (#{p.applicationId}, #{p.name}, #{p.gender}, #{p.birthday}, #{p.phone}, #{p.address}, #{p.email},
+             #{p.emergencyContact}, #{p.emergencyPhone}, #{p.participantType}, NOW())
+        </foreach>
+    </insert>
+
+    <update id="update">
+        UPDATE participant
+        SET name = #{name},
+            gender = #{gender},
+            birthday = #{birthday},
+            phone = #{phone},
+            address = #{address},
+            email = #{email},
+            emergency_contact = #{emergencyContact},
+            emergency_phone = #{emergencyPhone},
+            participant_type = #{participantType}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM participant WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByApplicationId">
+        DELETE FROM participant WHERE application_id = #{applicationId}
+    </delete>
+
+    <select id="countByApplicationId" resultType="int">
+        SELECT COUNT(*) FROM participant WHERE application_id = #{applicationId}
+    </select>
+</mapper>
